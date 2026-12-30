@@ -1,0 +1,33 @@
+<h4>Pengaturan Buku Tamu</h4>
+<form method="post" action="/@dm1n/index.php?isi=settings-simpan.php">
+	<table class="table table-striped table-hover">
+		<tr>
+			<td>Wajib Mengisi Data</td>
+			<td>
+				<div class="form-group">
+					<select name="isi_data" class="form-control" style="max-width: 100px;">
+						<option value="1" <%= rdat.isi_data == 1 ? 'selected' : '' %>>Ya</option>
+						<option value="0" <%= rdat.isi_data == 0 ? 'selected' : '' %>>Tidak</option>
+					</select>
+				</div>
+			</td>
+		</tr>
+		<tr>
+			<td style="white-space: nowrap; width: 1%;">Jumlah Data per Halaman</td>
+			<td>
+				<div class="form-group">
+					<input type="number" min="1" max="500" class="form-control" id="jum_data_hal" name="jum_data_hal" value="<%= rdat.jum_data_hal %>" autocomplete="off" required style="max-width: 80px;">
+				</div>
+			</td>
+		</tr>
+		<tr>
+			<td style="white-space: nowrap; width: 1%;">Nama Acara</td>
+			<td>
+				<div class="form-group">
+					<textarea name="nama_acara" id="nama_acara" class="form-control"><%= rdat.nama_acara %></textarea>
+				</div>
+			</td>
+		</tr>
+	</table>
+	<button type="submit" class="btn btn-warning">Simpan</button>
+</form>

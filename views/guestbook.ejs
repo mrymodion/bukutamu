@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+	<meta charset="UTF-8">
+	<title>Buku Tamu Pengadilan Negeri Bale Bandung</title>
+	<meta name="description" content="Digital guestbook application with webcam photo capture, visitor management, settings, and printable guest list.">
+	<meta property="og:title" content="Buku Tamu Pengadilan Negeri Bale Bandung">
+	<meta property="og:description" content="Digital guestbook application with webcam photo capture, visitor management, settings, and printable guest list.">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<link rel="stylesheet" href="/assets/bootstrap/css/bootstrap.min.css"/>
+	<link rel="stylesheet" href="/assets/datepicker/css/bootstrap-datepicker3.css"/>
+	<link rel="stylesheet" href="/assets/open-iconic/font/css/open-iconic-bootstrap.css"/>
+	<link rel="stylesheet" href="/assets/on-screen-keyboard/onScreenKeyboard.css"/>
+	<link rel="stylesheet" href="/assets/css/bukutamu.css"/>
+	<script src="/assets/jquery/jquery-3.3.1.min.js"></script>
+	<script src="/assets/bootstrap/js/bootstrap.bundle.min.js"></script>
+	<script src="/assets/datepicker/js/bootstrap-datepicker.js"></script>
+	<script src="/assets/on-screen-keyboard/jquery.onScreenKeyboard.js"></script>
+</head>
+<body>
+<div class="container-fluid" style="padding-bottom: 60px;">
+	<div class="row text-white">
+		<div class="col bg-warning py-2">
+			<table style="width: 100%;">
+				<tr>
+					<td style="width: 60px;">
+						<img src="/img/logo_ma_low.png" alt="Logo" style="height: 54px;"/>
+					</td>
+					<td>
+						<h4 class="mb-0">Buku Tamu Pengadilan Negeri Bale Bandung</h4>
+						<small>Civil Court of the Bale Bandung</small>
+					</td>
+					<td class="text-right" style="white-space: nowrap;">
+						<a href="/@dm1n/index.php" class="text-white font-weight-bold">Admin</a>
+						&nbsp;|&nbsp;
+						<a href="/@dm1n/list-cetak.php" target="_blank" class="text-white">Cetak Daftar</a>
+					</td>
+				</tr>
+			</table>
+		</div>
+	</div>
+	<br>
+
+	<div class="container">
+		<% if (settings.nama_acara) { %>
+		<div class="alert alert-warning text-center font-weight-bold" role="alert">
+			<%= settings.nama_acara %>
+		</div>
+		<% } %>
+
+		<% if (savedGuest) { %>
+		<div class="alert alert-success alert-dismissible fade show text-center" role="alert">
+			Terima kasih, <strong><%= savedGuest.nama %></strong>! Data kunjungan Anda telah disimpan pada <%= savedGuest.checkinFormatted %>.
+			<button type="button" class="close" data-dismiss="alert" aria-label="Close">
+				<span aria-hidden="true">&times;</span>
+			</button>
+		</div>
+		<% } %>
+
+		<% if (error) { %>
+		<div class="alert alert-danger text-center" role="alert">
+			<%= error %>
+		</div>
+		<% } %>
+
+		<div class="row">
+			<div class="col-md-7 mb-4">
+				<div class="card border-warning">
+					<div class="card-header bg-warning text-white font-weight-bold">
+						Form Registrasi Tamu
+					</div>
+					<div class="card-body">
+						<form method="post" action="/simpan.php" id="formTamu">
+							<div class="form-group">
+								<label for="nama">Nama Tamu / <em>Name</em></label>
+								<input type="text" class="form-control osk-trigger" id="nama" name="nama" placeholder="Nama Lengkap" autocomplete="off" <%= settings.isi_data == 1 ? 'required' : '' %> oninput="this.value = this.value.toUpperCase();">
+							</div>
+							<div class="form-group">
+								<label for="jabatan">Pekerjaan / Instansi / <em>Work &amp; Institution</em></label>
+								<input type="text" class="form-control osk-trigger" id="jabatan" name="jabatan" placeholder="Pekerjaan / Instansi" autocomplete="off" <%= settings.isi_data == 1 ? 'required' : '' %> oninput="this.value = this.value.toUpperCase();">
+							</div>
+							<div class="form-group">
+								<label for="instansi">Alamat / <em>Address / Country</em></label>
+								<input type="text" class="form-control osk-trigger" id="instansi" name="instansi" placeholder="Alamat" autocomplete="off" <%= settings.isi_data == 1 ? 'required' : '' %> oninput="this.value = this.value.toUpperCase();">
+							</div>
+							<button type="submit" class="btn btn-warning text-white font-weight-bold">
+								<span class="oi oi-check"></span> Simpan Data Tamu
+							</button>
+							<a href="/@dm1n/index.php" class="btn btn-outline-warning ml-2">
+								<span class="oi oi-list"></span> Lihat Daftar Tamu (<%= totalGuests %>)
+							</a>
+						</form>
+					</div>
+				</div>
+			</div>
+
+			<div class="col-md-5 mb-4">
+				<div class="card border-warning">
+					<div class="card-header bg-warning text-white font-weight-bold">
+						Foto Pengunjung (Webcam)
+					</div>
+					<div class="card-body text-center">
+						<video id="video" width="320" height="240" autoplay playsinline muted style="display:none; margin: 0 auto; border-radius: 6px; max-width: 100%; background: #000;"></video>
+						<canvas id="canvas" width="320" height="240" style="display:none; margin: 0 auto; border-radius: 6px; max-width: 100%;"></canvas>
+						<img id="previewPlaceholder" src="<%= hasTempPhoto ? '/foto/tmp/' + encodeURIComponent(sessionId) + '.jpg?t=' + Date.now() : '/img/tanpafoto.jpg' %>" alt="Foto Tamu" style="width: 320px; max-width: 100%; height: 240px; object-fit: cover; border-radius: 6px; border: 1px solid #ddd;"/>
+						<p id="camStatus" class="text-muted small mt-2 mb-2"></p>
+						<div class="mt-2">
+							<button type="button" id="startcam" class="btn btn-warning text-white">
+								<span class="oi oi-camera-slr"></span> Buka Kamera
+							</button>
+							<button type="button" id="snap" class="btn btn-success" style="display:none;">
+								<span class="oi oi-aperture"></span> Ambil &amp; Simpan Foto
+							</button>
+							<button type="button" id="retake" class="btn btn-secondary" style="display:none;">
+								<span class="oi oi-reload"></span> Ulangi
+							</button>
+						</div>
+						<div class="mt-2">
+							<a href="/ambilfoto.php" class="small text-muted">Buka halaman ambil foto terpisah</a>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<div class="footer bg-warning text-center text-white py-1">
+		Pengadilan Negeri Bale Bandung Kelas IA
+	</div>
+</div>
+
+<script>
+(function () {
+	var video = document.getElementById('video');
+	var canvas = document.getElementById('canvas');
+	var context = canvas.getContext('2d');
+	var placeholder = document.getElementById('previewPlaceholder');
+	var startBtn = document.getElementById('startcam');
+	var snapBtn = document.getElementById('snap');
+	var retakeBtn = document.getElementById('retake');
+	var camStatus = document.getElementById('camStatus');
+	var activeStream = null;
+
+	function startCamera() {
+		camStatus.textContent = '';
+		if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+			camStatus.textContent = 'Kamera tidak tersedia pada browser ini.';
+			return;
+		}
+		navigator.mediaDevices.getUserMedia({ video: true }).then(function (stream) {
+			activeStream = stream;
+			video.srcObject = stream;
+			video.play();
+			placeholder.style.display = 'none';
+			canvas.style.display = 'none';
+			video.style.display = 'block';
+			startBtn.style.display = 'none';
+			snapBtn.style.display = 'inline-block';
+			retakeBtn.style.display = 'none';
+		}).catch(function () {
+			camStatus.textContent = 'Izin kamera ditolak atau perangkat kamera tidak ditemukan.';
+		});
+	}
+
+	startBtn.addEventListener('click', startCamera);
+
+	snapBtn.addEventListener('click', function () {
+		context.drawImage(video, 0, 0, 320, 240);
+		video.style.display = 'none';
+		snapBtn.style.display = 'none';
+		canvas.style.display = 'block';
+		retakeBtn.style.display = 'inline-block';
+		camStatus.textContent = 'Menyimpan foto...';
+
+		var canvasData = canvas.toDataURL('image/jpeg', 0.85);
+		var ajax = new XMLHttpRequest();
+		ajax.open('POST', '/ajax_imgsave.php', true);
+		ajax.setRequestHeader('Content-Type', 'application/upload');
+		ajax.onreadystatechange = function () {
+			if (ajax.readyState === 4) {
+				if (ajax.status >= 200 && ajax.status < 300) {
+					camStatus.textContent = 'Foto berhasil disimpan untuk registrasi ini.';
+				} else {
+					camStatus.textContent = 'Gagal menyimpan foto.';
+				}
+			}
+		};
+		ajax.send(canvasData);
+	});
+
+	retakeBtn.addEventListener('click', function () {
+		if (!activeStream) {
+			startCamera();
+			return;
+		}
+		video.style.display = 'block';
+		snapBtn.style.display = 'inline-block';
+		canvas.style.display = 'none';
+		retakeBtn.style.display = 'none';
+		camStatus.textContent = '';
+	});
+})();
+</script>
+</body>
+</html>

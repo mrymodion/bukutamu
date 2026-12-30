@@ -1,0 +1,8 @@
+<h4 class="text-center">
+	<%= message %>
+	<% if (highlight) { %>
+		<strong><span class="text-danger"><%= highlight %></span></strong>
+	<% } %>
+</h4>
+<p class="text-center mt-3"><a href="<%= redirectUrl %>" class="btn btn-warning text-white">Kembali</a></p>
+<meta http-equiv="refresh" content="1;URL=<%= redirectUrl %>">

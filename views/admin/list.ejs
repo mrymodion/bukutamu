@@ -1,0 +1,98 @@
+<% if (jumdata < 1) { %>
+	<p>Belum ada data tamu.</p>
+<% } else { %>
+<h4>Data Pengunjung (<%= jumdata %>)</h4>
+<table class="table table-striped table-hover">
+<% guests.forEach(function (rdat, idx) { %>
+	<tr data-toggle="modal" data-target="#modal<%= rdat.id %>" style="cursor: pointer;">
+		<td style="white-space: nowrap; width: 1%;">
+			<%= startNo - idx %>.
+		</td>
+		<td>
+			<strong><%= rdat.nama %></strong> - <%= rdat.jabatan %> - <%= rdat.instansi %>
+		</td>
+		<td class="text-right">
+			<%= formatDate(rdat.checkin) %>
+		</td>
+	</tr>
+<% }); %>
+</table>
+
+<% guests.forEach(function (rdat) { %>
+<!-- Modal Edit Data -->
+<div class="modal fade" id="modal<%= rdat.id %>">
+	<div class="modal-dialog">
+		<div class="modal-content">
+			<!-- Modal Header -->
+			<div class="modal-header bg-warning">
+				<h4 class="modal-title">Edit Data Tamu</h4>
+				<button type="button" class="close" data-dismiss="modal">&times;</button>
+			</div>
+			<!-- Modal body -->
+			<div class="modal-body">
+				<form method="post" action="/@dm1n/index.php?isi=update.php" id="edit<%= rdat.id %>">
+					<input type="hidden" name="id" value="<%= rdat.id %>">
+					<input type="hidden" name="page" value="<%= page %>">
+					<div class="form-group text-center">
+						<img src="/foto/<%= rdat.id %>.jpg" style="width: 75%;" alt="Foto <%= rdat.nama %>">
+					</div>
+					<div class="form-group">
+						<input type="text" class="form-control" name="nama" value="<%= rdat.nama %>" placeholder="Nama Tamu" autocomplete="off" required onkeyup="this.value = this.value.toUpperCase();">
+					</div>
+					<div class="form-group">
+						<input type="text" class="form-control" name="jabatan" value="<%= rdat.jabatan %>" placeholder="Pekerjaan/Instansi" autocomplete="off" required onkeyup="this.value = this.value.toUpperCase();">
+					</div>
+					<div class="form-group">
+						<input type="text" class="form-control" name="instansi" value="<%= rdat.instansi %>" placeholder="Alamat" autocomplete="off" required onkeyup="this.value = this.value.toUpperCase();">
+					</div>
+					<button type="submit" class="btn btn-warning">Simpan</button>
+					<button type="button" class="btn btn-danger" data-toggle="modal" data-target="#modalhapus<%= rdat.id %>" data-dismiss="modal">Hapus!</button>
+				</form>
+			</div>
+			<div class="modal-footer">
+				<%= formatDate(rdat.checkin) %>
+			</div>
+		</div>
+	</div>
+</div>
+<!-- Modal Edit Selesai -->
+<!-- Modal Hapus Data -->
+<div class="modal fade" id="modalhapus<%= rdat.id %>">
+	<div class="modal-dialog">
+		<div class="modal-content">
+			<!-- Modal Header -->
+			<div class="modal-header bg-danger">
+				<h4 class="modal-title text-white">Hapus Data</h4>
+				<button type="button" class="close" data-dismiss="modal">&times;</button>
+			</div>
+			<!-- Modal body -->
+			<div class="modal-body">
+				<form method="post" action="/@dm1n/index.php?isi=hapus.php" id="hapus<%= rdat.id %>">
+					Apakah Anda Yakin akan <strong><span class="text-danger">MENGHAPUS</span></strong> Data Tamu<br>
+					<strong><%= rdat.nama %></strong><br><br>
+					<input type="hidden" name="id" value="<%= rdat.id %>">
+					<input type="hidden" name="page" value="<%= page %>">
+					<button type="submit" class="btn btn-danger">Hapus</button>
+				</form>
+			</div>
+		</div>
+	</div>
+</div>
+<!-- Modal Hapus Selesai -->
+<% }); %>
+
+<% if (jumdata > limdata) { %>
+<nav>
+	<ul class="pagination">
+		<% for (var i = 1; i <= jumhal; i++) { %>
+			<% if (i !== page) { %>
+				<li class="page-item"><a class="page-link text-warning" href="/@dm1n/index.php?isi=list.php&amp;p=<%= i %>"><%= i %></a></li>
+			<% } else { %>
+				<li class="page-item active"><a class="page-link bg-warning border-warning"><%= i %></a></li>
+			<% } %>
+		<% } %>
+	</ul>
+</nav>
+<% } %>
+<br>
+<% } %>

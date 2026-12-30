@@ -1,0 +1,5 @@
+{
+  "name": "Buku Tamu Pengadilan Negeri Bale Bandung",
+  "description": "Digital guestbook application with webcam photo capture, visitor management, settings, and printable guest list.",
+  "requestFramePermissions": ["camera"]
+}

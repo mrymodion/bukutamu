@@ -1,0 +1,20 @@
+{
+  "name": "bukutamu-pn-bale-bandung",
+  "version": "1.0.0",
+  "description": "Buku Tamu Digital Pengadilan Negeri Bale Bandung (migrated from PHP/MySQL to Node.js/Express/EJS)",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node --check server.js && node --check lib/store.js && node --check lib/format.js",
+    "lint": "node --check server.js && node --check lib/store.js && node --check lib/format.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "ejs": "^7.0.2",
+    "express": "^5.3.0"
+  }
+}

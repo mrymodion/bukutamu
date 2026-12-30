@@ -1,0 +1,74 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<title>Ambil Foto</title>
+</head>
+
+<body onload="mulaicam()">
+<h2>Ambil Foto Menggunakan Webcam</h2>
+<p style="font-size:small">Kode dibuat oleh: <strong>PTIP</strong> - 2021</p>
+<p><a href="/index.php">&larr; Kembali ke Buku Tamu</a></p>
+<!-- AMBIL FOTO MULAI -->
+<video id="video" width="320" height="240" autoplay="autoplay" playsinline muted style="display:none"></video>
+<canvas id="canvas" width="320" height="240" style="display:none"></canvas>
+<p id="status" style="font-size:small; color:#666;"></p>
+<br />
+<input type="button" id="startcam" value="Ambil Foto" style="display:block" onclick="mulaicam()"/>
+<input type="button" id="snap" value="Simpan Foto" style="display:none"/>
+<input type="button" id="retake" value="Ulangi" style="display:none"/>
+<script type="text/javascript">
+var video = document.getElementById('video');
+var canvas = document.getElementById('canvas');
+var context = canvas.getContext('2d');
+var statusEl = document.getElementById('status');
+
+function mulaicam() {
+	statusEl.textContent = '';
+	if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+		navigator.mediaDevices.getUserMedia({ video: true }).then(function (stream) {
+			video.srcObject = stream;
+			video.play();
+			document.getElementById('video').style.display = 'block';
+			document.getElementById('snap').style.display = 'block';
+			document.getElementById('startcam').style.display = 'none';
+		}).catch(function () {
+			statusEl.textContent = 'Kamera tidak dapat diakses atau izin ditolak.';
+		});
+	} else {
+		statusEl.textContent = 'Browser tidak mendukung akses kamera.';
+	}
+}
+
+document.getElementById('snap').addEventListener('click', function () {
+	context.drawImage(video, 0, 0, 320, 240);
+	document.getElementById('video').style.display = 'none';
+	document.getElementById('snap').style.display = 'none';
+	document.getElementById('canvas').style.display = 'block';
+	document.getElementById('retake').style.display = 'block';
+	statusEl.textContent = 'Menyimpan foto...';
+	var canvasData = canvas.toDataURL('image/jpeg', 0.85);
+	var ajax = new XMLHttpRequest();
+	ajax.open('POST', '/ajax_imgsave.php', true);
+	ajax.setRequestHeader('Content-Type', 'application/upload');
+	ajax.onreadystatechange = function () {
+		if (ajax.readyState === 4) {
+			statusEl.textContent = ajax.status >= 200 && ajax.status < 300
+				? 'Foto berhasil disimpan.'
+				: 'Gagal menyimpan foto.';
+		}
+	};
+	ajax.send(canvasData);
+});
+
+document.getElementById('retake').addEventListener('click', function () {
+	document.getElementById('video').style.display = 'block';
+	document.getElementById('snap').style.display = 'block';
+	document.getElementById('canvas').style.display = 'none';
+	document.getElementById('retake').style.display = 'none';
+	statusEl.textContent = '';
+});
+</script>
+<!-- AMBIL FOTO SELESAI-->
+</body>
+</html>
